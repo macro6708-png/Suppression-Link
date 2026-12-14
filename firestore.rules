@@ -1,0 +1,330 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'inspectorName', 'contractorName', 'contractorAddress',
+        'licenseNo', 'companyLogoText', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'inspectorName', 'contractorName', 'contractorAddress',
+        'licenseNo', 'companyLogoText', 'companyLogoData', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == request.auth.uid &&
+      data.inspectorName is string && data.inspectorName.size() <= 120 &&
+      data.contractorName is string && data.contractorName.size() <= 160 &&
+      data.contractorAddress is string && data.contractorAddress.size() <= 240 &&
+      data.licenseNo is string && data.licenseNo.size() <= 80 &&
+      data.companyLogoText is string && data.companyLogoText.size() <= 40 &&
+      (!('companyLogoData' in data) || (data.companyLogoData is string && data.companyLogoData.size() <= 120000)) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProperty(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'name', 'address', 'phone', 'contractNo',
+        'riserLabel', 'baselineStaticPsi', 'baselineResidualPsi',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'name', 'address', 'phone', 'contractNo',
+        'riserLabel', 'baselineStaticPsi', 'baselineResidualPsi',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+      data.address is string && data.address.size() <= 240 &&
+      data.phone is string && data.phone.size() <= 40 &&
+      data.contractNo is string && data.contractNo.size() <= 64 &&
+      data.riserLabel is string && data.riserLabel.size() <= 100 &&
+      data.baselineStaticPsi is number && data.baselineStaticPsi >= 0 && data.baselineStaticPsi <= 500 &&
+      data.baselineResidualPsi is number && data.baselineResidualPsi >= 0 && data.baselineResidualPsi <= 500 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSixMonthLog(log) {
+      return log is map &&
+        log.keys().hasAll(['period', 'year', 'system', 'location', 'rows', 'notes']) &&
+        log.keys().hasOnly(['period', 'year', 'system', 'location', 'rows', 'notes']) &&
+        log.period is string && log.period.size() <= 80 &&
+        log.year is string && log.year.size() <= 16 &&
+        log.system is string && log.system.size() <= 120 &&
+        log.location is string && log.location.size() <= 160 &&
+        log.notes is string && log.notes.size() <= 2000 &&
+        log.rows is list && log.rows.size() <= 32 &&
+        (log.rows.size() == 0 || (
+          log.rows[0] is map &&
+          log.rows[0].keys().hasOnly([
+            'date', 'inspector', 'valvesSealed', 'gauges', 'alarmValveOk',
+            'dryAirStatic', 'dryWaterStatic', 'preactionAirStatic',
+            'preactionWaterStatic', 'delugeWaterPressure', 'noteRef'
+          ])
+        ));
+    }
+
+    function isValidCustomData(cd) {
+      return cd is map &&
+        cd.keys().hasAll(['fields', 'tables']) &&
+        cd.keys().hasOnly(['fields', 'tables']) &&
+        cd.fields is map && cd.fields.size() <= 160 &&
+        cd.tables is map && cd.tables.size() <= 8;
+    }
+
+    function isValidInspection(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'reportType', 'propertyId', 'propertyName', 'propertyAddress',
+        'propertyPhone', 'inspectorName', 'contractNo', 'inspectionDate',
+        'frequencies', 'answers', 'readings', 'deficiencyNotes', 'comments',
+        'sixMonthLog', 'customData', 'signatureData', 'signatureDate', 'contractorName',
+        'contractorAddress', 'licenseNo', 'status', 'yesCount', 'noCount',
+        'naCount', 'totalItems', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'reportType', 'propertyId', 'propertyName', 'propertyAddress',
+        'propertyPhone', 'inspectorName', 'contractNo', 'inspectionDate',
+        'frequencies', 'answers', 'readings', 'deficiencyNotes', 'comments',
+        'sixMonthLog', 'customData', 'signatureData', 'signatureDate', 'contractorName',
+        'contractorAddress', 'licenseNo', 'status', 'yesCount', 'noCount',
+        'naCount', 'totalItems', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      data.reportType in [
+        'wet', 'dry', 'preaction_deluge', 'standpipe_hose',
+        'water_spray', 'water_mist', 'foam_water',
+        'private_mains', 'hydrant_flow', 'water_tanks',
+        'hazard_eval', 'cert_aboveground', 'cert_underground',
+        'pump_weekly_insp', 'pump_weekly_test', 'pump_monthly',
+        'pump_quarterly', 'pump_semiannual', 'pump_annual',
+        'pump_performance', 'pump_troubles'
+      ] &&
+      data.propertyId is string && data.propertyId.size() <= 128 &&
+      data.propertyName is string && data.propertyName.size() >= 1 && data.propertyName.size() <= 160 &&
+      data.propertyAddress is string && data.propertyAddress.size() <= 240 &&
+      data.propertyPhone is string && data.propertyPhone.size() <= 40 &&
+      data.inspectorName is string && data.inspectorName.size() <= 120 &&
+      data.contractNo is string && data.contractNo.size() <= 64 &&
+      data.inspectionDate is string && data.inspectionDate.size() <= 32 &&
+      data.frequencies is list && data.frequencies.size() <= 8 &&
+      (data.frequencies.size() == 0 || (
+        data.frequencies[0] is string &&
+        data.frequencies.hasOnly(['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Semiannual', 'Annually', 'Five Years', 'Other'])
+      )) &&
+      data.answers is map && data.answers.size() <= 250 &&
+      data.readings is map && data.readings.size() <= 120 &&
+      data.deficiencyNotes is map && data.deficiencyNotes.size() <= 250 &&
+      data.comments is string && data.comments.size() <= 4000 &&
+      isValidSixMonthLog(data.sixMonthLog) &&
+      isValidCustomData(data.customData) &&
+      data.signatureData is string && data.signatureData.size() <= 50000 &&
+      data.signatureDate is string && data.signatureDate.size() <= 32 &&
+      data.contractorName is string && data.contractorName.size() <= 160 &&
+      data.contractorAddress is string && data.contractorAddress.size() <= 240 &&
+      data.licenseNo is string && data.licenseNo.size() <= 80 &&
+      data.status in ['draft', 'completed'] &&
+      data.yesCount is int && data.yesCount >= 0 && data.yesCount <= 300 &&
+      data.noCount is int && data.noCount >= 0 && data.noCount <= 300 &&
+      data.naCount is int && data.naCount >= 0 && data.naCount <= 300 &&
+      data.totalItems is int && data.totalItems >= 0 && data.totalItems <= 300 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDeficiency(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'inspectionId', 'propertyName', 'itemId',
+        'sectionTitle', 'itemLabel', 'severity', 'notes', 'status',
+        'resolutionNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'inspectionId', 'propertyName', 'itemId',
+        'sectionTitle', 'itemLabel', 'severity', 'notes', 'status',
+        'resolutionNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidId(data.inspectionId) &&
+      data.propertyName is string && data.propertyName.size() >= 1 && data.propertyName.size() <= 160 &&
+      data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 80 &&
+      data.sectionTitle is string && data.sectionTitle.size() >= 1 && data.sectionTitle.size() <= 160 &&
+      data.itemLabel is string && data.itemLabel.size() >= 1 && data.itemLabel.size() <= 300 &&
+      data.severity in ['non-critical', 'critical', 'impairment'] &&
+      data.notes is string && data.notes.size() <= 1000 &&
+      data.status in ['open', 'resolved'] &&
+      data.resolutionNotes is string && data.resolutionNotes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'inspectorName', 'contractorName', 'contractorAddress',
+          'licenseNo', 'companyLogoText', 'companyLogoData', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /properties/{propertyId} {
+      allow get: if isSignedIn() && isValidId(propertyId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(propertyId) &&
+        isValidProperty(incoming()) &&
+        incoming().id == propertyId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(propertyId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidProperty(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'address', 'phone', 'contractNo', 'riserLabel',
+          'baselineStaticPsi', 'baselineResidualPsi', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(propertyId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /inspections/{inspectionId} {
+      allow get: if isSignedIn() && isValidId(inspectionId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(inspectionId) &&
+        isValidInspection(incoming()) &&
+        incoming().id == inspectionId &&
+        (
+          incoming().propertyId == '' ||
+          (
+            isValidId(incoming().propertyId) &&
+            get(/databases/$(database)/documents/properties/$(incoming().propertyId)).data.ownerId == request.auth.uid
+          )
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(inspectionId) &&
+        existing().ownerId == request.auth.uid &&
+        existing().status != 'completed' &&
+        isValidInspection(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().propertyId == '' ||
+          (
+            isValidId(incoming().propertyId) &&
+            get(/databases/$(database)/documents/properties/$(incoming().propertyId)).data.ownerId == request.auth.uid
+          )
+        ) &&
+        (
+          (
+            incoming().status == 'draft' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'reportType', 'propertyId', 'propertyName', 'propertyAddress', 'propertyPhone',
+              'inspectorName', 'contractNo', 'inspectionDate', 'frequencies',
+              'answers', 'readings', 'deficiencyNotes', 'comments', 'sixMonthLog', 'customData',
+              'signatureData', 'signatureDate', 'contractorName', 'contractorAddress',
+              'licenseNo', 'yesCount', 'noCount', 'naCount', 'totalItems', 'updatedAt'
+            ])
+          ) ||
+          (
+            incoming().status == 'completed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'reportType', 'propertyId', 'propertyName', 'propertyAddress', 'propertyPhone',
+              'inspectorName', 'contractNo', 'inspectionDate', 'frequencies',
+              'answers', 'readings', 'deficiencyNotes', 'comments', 'sixMonthLog', 'customData',
+              'signatureData', 'signatureDate', 'contractorName', 'contractorAddress',
+              'licenseNo', 'status', 'yesCount', 'noCount', 'naCount', 'totalItems', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerified() && isValidId(inspectionId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /deficiencies/{deficiencyId} {
+      allow get: if isSignedIn() && isValidId(deficiencyId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(deficiencyId) &&
+        isValidDeficiency(incoming()) &&
+        incoming().id == deficiencyId &&
+        incoming().status == 'open' &&
+        getAfter(/databases/$(database)/documents/inspections/$(incoming().inspectionId)).data.ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(deficiencyId) &&
+        existing().ownerId == request.auth.uid &&
+        existing().status != 'resolved' &&
+        isValidDeficiency(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().inspectionId == existing().inspectionId &&
+        incoming().itemId == existing().itemId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().status == 'open' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['severity', 'notes', 'updatedAt'])
+          ) ||
+          (
+            incoming().status == 'resolved' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolutionNotes', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerified() && isValidId(deficiencyId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

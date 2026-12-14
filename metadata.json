@@ -1,0 +1,6 @@
+{
+  "name": "Building SuppressionLink ITM",
+  "description": "NFPA 25 wet pipe sprinkler inspection, testing, and maintenance (ITM) reporting, deficiency tracking, and compliance management platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

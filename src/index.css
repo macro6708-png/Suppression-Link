@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.workspace-backdrop {
+  background-color: #eef3f9;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(244, 248, 253, 0.68) 0%,
+      rgba(239, 245, 252, 0.60) 50%,
+      rgba(235, 242, 250, 0.68) 100%
+    ),
+    url('/assets/aistudio/Blueprint_Sprinkler_System_Report_Background_06f4a2be.png');
+  background-size: cover, cover;
+  background-position: center center, center center;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+
+.landing-backdrop {
+  background-color: #0b1b30;
+  background-image:
+    radial-gradient(
+      circle at 22% 20%,
+      rgba(37, 99, 235, 0.22) 0%,
+      rgba(15, 36, 62, 0.56) 55%,
+      rgba(10, 23, 42, 0.72) 100%
+    ),
+    url('/assets/aistudio/Blueprint_Sprinkler_System_Report_Background_06f4a2be.png');
+  background-size: cover, cover;
+  background-position: center center, center center;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.45in;
+  }
+
+  body,
+  .workspace-backdrop {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .print-avoid-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

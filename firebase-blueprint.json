@@ -1,0 +1,394 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Contractor and inspector default credentials for NFPA 25 ITM reports.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inspectorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "contractorName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "contractorAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "licenseNo": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "companyLogoText": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "companyLogoData": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "inspectorName",
+        "contractorName",
+        "contractorAddress",
+        "licenseNo",
+        "companyLogoText",
+        "updatedAt"
+      ]
+    },
+    "Property": {
+      "title": "Property",
+      "description": "Managed building or facility with wet pipe fire sprinkler risers and baseline hydraulic pressures.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "contractNo": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "riserLabel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "baselineStaticPsi": {
+          "type": "number"
+        },
+        "baselineResidualPsi": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "address",
+        "phone",
+        "contractNo",
+        "riserLabel",
+        "baselineStaticPsi",
+        "baselineResidualPsi",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InspectionReport": {
+      "title": "InspectionReport",
+      "description": "NFPA 25 Wet Pipe Sprinkler Systems Inspection, Testing, and Maintenance report.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportType": {
+          "type": "string",
+          "enum": [
+            "wet",
+            "dry",
+            "preaction_deluge",
+            "standpipe_hose",
+            "water_spray",
+            "water_mist",
+            "foam_water",
+            "private_mains",
+            "hydrant_flow",
+            "water_tanks",
+            "hazard_eval",
+            "cert_aboveground",
+            "cert_underground",
+            "pump_weekly_insp",
+            "pump_weekly_test",
+            "pump_monthly",
+            "pump_quarterly",
+            "pump_semiannual",
+            "pump_annual",
+            "pump_performance",
+            "pump_troubles"
+          ]
+        },
+        "propertyId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "propertyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "propertyAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "propertyPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "inspectorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "contractNo": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "inspectionDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "frequencies": {
+          "type": "array"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "readings": {
+          "type": "object"
+        },
+        "deficiencyNotes": {
+          "type": "object"
+        },
+        "comments": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "sixMonthLog": {
+          "type": "object"
+        },
+        "customData": {
+          "type": "object"
+        },
+        "signatureData": {
+          "type": "string",
+          "maxLength": 50000
+        },
+        "signatureDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "contractorName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "contractorAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "licenseNo": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "completed"]
+        },
+        "yesCount": {
+          "type": "integer"
+        },
+        "noCount": {
+          "type": "integer"
+        },
+        "naCount": {
+          "type": "integer"
+        },
+        "totalItems": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "reportType",
+        "propertyId",
+        "propertyName",
+        "propertyAddress",
+        "propertyPhone",
+        "inspectorName",
+        "contractNo",
+        "inspectionDate",
+        "frequencies",
+        "answers",
+        "readings",
+        "deficiencyNotes",
+        "comments",
+        "sixMonthLog",
+        "customData",
+        "signatureData",
+        "signatureDate",
+        "contractorName",
+        "contractorAddress",
+        "licenseNo",
+        "status",
+        "yesCount",
+        "noCount",
+        "naCount",
+        "totalItems",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Deficiency": {
+      "title": "Deficiency",
+      "description": "Tracked NFPA 25 deficiency generated from a No response in an ITM inspection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inspectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sectionTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "itemLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["non-critical", "critical", "impairment"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "resolutionNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "inspectionId",
+        "propertyName",
+        "itemId",
+        "sectionTitle",
+        "itemLabel",
+        "severity",
+        "notes",
+        "status",
+        "resolutionNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated contractor profile and default report credentials."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Properties and wet pipe sprinkler systems managed by the authenticated user."
+    },
+    "/inspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/InspectionReport" },
+      "description": "Saved NFPA 25 ITM inspection reports owned by the authenticated user."
+    },
+    "/deficiencies/{deficiencyId}": {
+      "schema": { "$ref": "#/entities/Deficiency" },
+      "description": "Actionable deficiencies linked to inspection reports owned by the authenticated user."
+    }
+  }
+}
